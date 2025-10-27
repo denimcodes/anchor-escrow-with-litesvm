@@ -19,14 +19,10 @@ pub struct Refund<'info> {
   )]
     pub mint_a: InterfaceAccount<'info, Mint>,
     #[account(
-    mint::token_program = token_program
-  )]
-    pub mint_b: InterfaceAccount<'info, Mint>,
-    #[account(
       mut,
       close = maker,
       seeds = [ESCROW_SEED, maker.key().as_ref(), escrow.seed.to_le_bytes().as_ref()],
-      bump = escrow.bump
+      bump = escrow.bump,
     )]
     pub escrow: Account<'info, Escrow>,
     #[account(
@@ -64,7 +60,7 @@ impl<'info> Refund<'info> {
                 from: self.vault.to_account_info(),
                 mint: self.mint_a.to_account_info(),
                 to: self.maker_ata_a.to_account_info(),
-                authority: self.maker.to_account_info(),
+                authority: self.escrow.to_account_info(),
             },
             &signer_seeds,
         );
